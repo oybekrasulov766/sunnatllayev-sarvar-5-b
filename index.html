@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5-sinf Fanlaridan Elektron Testlar</title>
+    <style>
+        /* Asosiy o'zgaruvchilar (Light mode uchun) */
+        :root {
+            --bg-color: #f0f4f8;
+            --container-bg: #fff;
+            --text-color: #333;
+            --subtitle-color: #7f8c8d;
+            --option-bg: #f8f9fa;
+            --option-border: #e2e8f0;
+            --option-hover: #edf2f7;
+            --border-color: #eaeded;
+        }
+
+        /* Dark mode ranglari */
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --container-bg: #2d3748;
+            --text-color: #f7fafc;
+            --subtitle-color: #cbd5e0;
+            --option-bg: #4a5568;
+            --option-border: #4a5568;
+            --option-hover: #718096;
+            --border-color: #4a5568;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .container {
+            max-width: 800px;
+            background: var(--container-bg);
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        /* Rejimni o'zgartirish tugmasi */
+        .theme-toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid var(--option-border);
+            border-radius: 20px;
+            background: var(--option-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--option-hover);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            padding-right: 40px; /* Tugmaga joy qoldirish uchun */
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--subtitle-color);
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        /* Fanlar tugmalari */
+        .subjects-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .subject-btn {
+            padding: 15px 10px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s, opacity 0.2s;
+            text-align: center;
+        }
+        .subject-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        .btn-onatili { background-color: #3498db; }
+        .btn-matematika { background-color: #e67e22; }
+        .btn-tarix { background-color: #9b59b6; }
+        .btn-tabiat { background-color: #2ecc71; }
+        .btn-adabiyot { background-color: #e74c3c; }
+
+        /* Test qismi */
+        .quiz-area {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .subject-title {
+            font-size: 24px;
+            color: var(--text-color);
+            border-left: 5px solid #34495e;
+            padding-left: 10px;
+            margin-bottom: 25px;
+        }
+        .quiz-item {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .question {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .options li {
+            margin-bottom: 8px;
+        }
+        .options label {
+            display: block;
+            padding: 10px 15px;
+            background: var(--option-bg);
+            border: 1px solid var(--option-border);
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: background 0.2s, border 0.2s;
+        }
+        .options label:hover {
+            background: var(--option-hover);
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+        .submit-btn:hover {
+            background: #219653;
+        }
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            animation: fadeIn 0.3s;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        [data-theme="dark"] .success { background: #1c4ed8; color: #fff; border: 1px solid #1e40af; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Rejim almashtirish tugmasi -->
+    <button class="theme-toggle-btn" id="themeToggle" onclick="toggleTheme()">🌙 Tungi rejim</button>
+
+    <h1>5-sinf Imtihon Platformasi</h1>
+    <p class="subtitle">Testni boshlash uchun quyidagi fanlardan birini tanlang:</p>
+    
+    <!-- Fanlar ro'yxati -->
+    <div class="subjects-menu">
+        <button class="subject-btn btn-onatili" onclick="loadQuiz('onatili')">Ona tili</button>
+        <button class="subject-btn btn-matematika" onclick="loadQuiz('matematika')">Matematika</button>
+        <button class="subject-btn btn-tarix" onclick="loadQuiz('tarix')">Tarix</button>
+        <button class="subject-btn btn-tabiat" onclick="loadQuiz('tabiat')">Tabiiy fan</button>
+        <button class="subject-btn btn-adabiyot" onclick="loadQuiz('adabiyot')">Adabiyot</button>
+    </div>
+
+    <!-- Test ko'rsatiladigan joy -->
+    <div id="quizArea" class="quiz-area">
+        <h2 id="subjectTitle" class="subject-title">Fan nomi</h2>
+        <form id="quizForm">
+            <div id="questionsContainer"></div>
+            <button type="button" class="submit-btn" onclick="checkAnswers()">Natijani tekshirish</button>
+        </form>
+        <div id="resultBox" class="result-box success"></div>
+    </div>
+</div>
+
+<script>
+    // Barcha fanlardan 25 tadan oson testlar bazasi
+    const quizData = {
+        onatili: {
+            title: "Ona tili fani testi",
+            questions: [
+                { q: "Nutq nechta turga bo'linadi?", a: "2 turga (Og'zaki va yozma)", b: "3 turga", c: "4 turga", correct: "a" },
+                { q: "O'zbek tilida nechta unli tovush bor?", a: "6 ta", b: "10 ta", c: "5 ta", correct: "a" },
+                { q: "Doimo katta harf bilan yoziladigan otlar qanday otlar deyiladi?", a: "Atoqli otlar", b: "Turdosh otlar", c: "Sifatdosh", correct: "a" },
+                { q: "Narsa-buyumning nomini bildirgan so'z turkumi nima?", a: "Ot", b: "Sifat", c: "Fe'l", correct: "a" },
+                { q: "Sifat so'z turkumining so'roqlarini toping.", a: "Qanday? Qanaqa?", b: "Kim? Nima?", c: "Nima qildi?", correct: "a" },
+                { q: "Narsa-buyumning harakatini bildirgan so'z turkumi nima?", a: "Fe'l", b: "Ot", c: "Son", correct: "a" },
+                { q: "O'zbek tili qaysi tillar oilasiga kiradi?", a: "Turkiy tillar", b: "Slavyan tillar", c: "Eroniy tillar", correct: "a" },
+                { q: "Darak gapning oxiriga qaysi tinish belgisi qo'yiladi?", a: "Nuqta", b: "So'roq", c: "Undov", correct: "a" },
+                { q: "Ega va kesim gapning qanday bo'laklari hisoblanadi?", a: "Bosh bo'laklari", b: "Ikkinchi darajali bo'laklari", c: "Undalma", correct: "a" },
+                { q: "O'zbek alifbosida nechta harf bor?", a: "29 ta", b: "30 ta", c: "26 ta", correct: "a" },
+                { q: "Yovvoyi hayvon nomi qatnashgan so'zni toping.", a: "Bo'ri", b: "Sigir", c: "Qo'y", correct: "a" },
+                { q: "Zid ma'noli so'zlar qanday nomlanadi?", a: "Antonimlar", b: "Sinonimlar", c: "Omonimlar", correct: "a" },
+                { q: "Ma'nodosh so'zlar qanday nomlanadi?", a: "Sinonimlar", b: "Antonimlar", c: "Omonimlar", correct: "a" },
+                { q: "Shakldosh (yozilishi bir xil, ma'nosi har xil) so'zlar nima deyiladi?", a: "Omonimlar", b: "Sinonimlar", c: "Antonimlar", correct: "a" },
+                { q: "Kim? so'rog'i kimlarga nisbatan beriladi?", a: "Faqat insonlarga", b: "Hayvonlarga", c: "Narsalarga", correct: "a" },
+                { q: "Son so'z turkumining so'rog'ini toping.", a: "Nechta? Qancha?", b: "Kim? Nima?", c: "Qanday?", correct: "a" },
+                { q: "Juft so'zni toping.", a: "Katta-kichik", b: "Kitob", c: "Maktab sari", correct: "a" },
+                { q: "Quyidagilardan qaysi biri so'z birikmasi?", a: "Shirin olma", b: "Olma shirin", c: "Bola o'qidi", correct: "a" },
+                { q: "Kelshiklar nechta?", a: "6 ta", b: "4 ta", c: "5 ta", correct: "a" },
+                { q: "Tushum kelishigining qo'shimchasi qaysi?", a: "-ni", b: "-ning", c: "-ga", correct: "a" },
+                { q: "Qaratqich kelishigining qo'shimchasi qaysi?", a: "-ning", b: "-ni", c: "-da", correct: "a" },
+                { q: "Chiqish kelishigi qo'shimchasini toping.", a: "-dan", b: "-ga", c: "-da", correct: "a" },
+                { q: "Yordamchi so'zlar qatorini toping.", a: "Bilan, chunki, uchun", b: "Daraxt, gul, suv", c: "Chiroyli, baland", correct: "a" },
+                { q: "Gap nimalardan tuziladi?", a: "So'zlardan", b: "Tovushlardan", c: "Bo'g'inlardan", correct: "a" },
+                { q: "O'zbek tiliga qachon Davlat tili maqomi berilgan?", a: "1989-yil 21-oktabr", b: "1991-yil 1-sentabr", c: "1992-yil 8-dekabr", correct: "a" }
+            ]
+        },
+        matematika: {
+            title: "Matematika fani testi",
+            questions: [
+                { q: "25 + 15 javobi nechchi?", a: "40", b: "35", c: "50", correct: "a" },
+                { q: "100 ni 4 ga bo'lganda necha bo'ladi?", a: "25", b: "20", c: "30", correct: "a" },
+                { q: "Eng kichik ikki xonali son qaysi?", a: "10", b: "11", c: "99", correct: "a" },
+                { q: "Kvadratning nechta tomoni bor?", a: "4 ta", b: "3 ta", c: "5 ta", correct: "a" },
+                { q: "9 ko'paytirilgan 9 nechaga teng?", a: "81", b: "90", c: "72", correct: "a" },
+                { q: "1 soatda nechta daqiqa (minut) bor?", a: "60 ta", b: "50 ta", c: "100 ta", correct: "a" },
+                { q: "Eng kichik tub son qaysi?", a: "2", b: "1", c: "3", correct: "a" },
+                { q: "Har qanday sonni 0 ga ko'paytirsa nima bo'ladi?", a: "0", b: "O'sha sonning o'zi", c: "1", correct: "a" },
+                { q: "Uchburchakning nechta burchagi bor?", a: "3 ta", b: "4 ta", c: "2 ta", correct: "a" },
+                { q: "50 ning yarmi nechaga teng?", a: "25", b: "20", c: "15", correct: "a" },
+                { q: "1 kilometr necha metrga teng?", a: "1000 metr", b: "100 metr", c: "10000 metr", correct: "a" },
+                { q: "1000 sonida nechta nol bor?", a: "3 ta", b: "2 ta", c: "4 ta", correct: "a" },
+                { q: "Sonning yuzdan bir qismi nima deb ataladi?", a: "Foiz", b: "Kassa", c: "Butun", correct: "a" },
+                { q: "To'g'ri burchak necha gradusga teng?", a: "90°", b: "180°", c: "45°", correct: "a" },
+                { q: "7 ning kvadrati nechaga teng?", a: "49", b: "14", c: "35", correct: "a" },
+                { q: "Ko'paytirishning komponentlarini toping.", a: "Ko'paytuvchi, ko'paytuvchi, ko'paytma", b: "Qo'shiluvchi, yig'indi", c: "Kamayuvchi, ayriluvchi", correct: "a" },
+                { q: "1 metr necha santimetr?", a: "100 sm", b: "10 sm", c: "1000 sm", correct: "a" },
+                { q: "80 - 25 ayirman hisoblang.", a: "55", b: "65", c: "45", correct: "a" },
+                { q: "Noma'lum son qatnashgan tenglik nima deyiladi?", a: "Tenglama", b: "Misol", c: "Amal", correct: "a" },
+                { q: "1 tonna necha kilogramm?", a: "1000 kg", b: "100 kg", c: "500 kg", correct: "a" },
+                { q: "Eng katta bir xonali son qaysi?", a: "9", b: "10", c: "1", correct: "a" },
+                { q: "Doira chizish uchun qaysi asbobdan foydalaniladi?", a: "Sirkul", b: "Chizg'ich", c: "Transportir", correct: "a" },
+                { q: "35 / 7 javobi nechchi?", a: "5", b: "6", c: "7", correct: "a" },
+                { q: "1 sutka necha soatdan iborat?", a: "24 soat", b: "12 soat", c: "60 soat", correct: "a" },
+                { q: "O'nli sanoq sistemasida nechta raqam bor?", a: "10 ta (0 dan 9 gacha)", b: "9 ta", c: "Cheksiz", correct: "a" }
+            ]
+        },
+        tarix: {
+            title: "Tarix fani testi",
+            questions: [
+                { q: "Tarix so'zi qaysi tildan olingan?", a: "Arabcha", b: "Grekcha", c: "Lotincha", correct: "a" },
+                { q: "Vatanimizdagi eng qadimgi odam manzili qaysi?", a: "Selungur", b: "Teshiktosh", c: "Ko'lbuloq", correct: "a" },
+                { q: "Tarix otasi deb kim tan olingan?", a: "Gerodot", b: "Aristotel", c: "Platon", correct: "a" },
+                { q: "Amir Temur qachon tug'ilgan?", a: "1336-yil 9-aprel", b: "1405-yil", c: "1356-yil", correct: "a" },
+                { q: "Zardashtiylikning muqaddas kitobi qaysi?", a: "Avesto", b: "Qur'on", c: "Tavrot", correct: "a" },
+                { q: "Bir asr necha yil?", a: "100 yil", b: "50 yil", c: "1000 yil", correct: "a" },
+                { q: "O'zbekiston Respublikasi poytaxti qaysi shahar?", a: "Toshkent", b: "Samarqand", c: "Buxoro", correct: "a" },
+                { q: "Qadimgi Misr hukmdorlari nima deb atalgan?", a: "Fir'avn", b: "Xon", c: "Shoh", correct: "a" },
+                { q: "Arxeologiya nimani o'rganadi?", a: "Moddiy qazishma manbalarni", b: "Yulduzlarni", c: "Yozma kitoblarni", correct: "a" },
+                { q: "Amir Temurning poytaxti qaysi shahar bo'lgan?", a: "Samarqand", b: "Kesh", c: "Toshkent", correct: "a" },
+                { q: "O'zbekiston mustaqilligi qachon e'lon qilingan?", a: "1991-yil 1-sentabr", b: "1990-yil 31-avgust", c: "1992-yil 8-dekabr", correct: "a" },
+                { q: "Buyuk ipak yo'li qaysi davlatdan boshlangan?", a: "Xitoy", b: "Hindiston", c: "Rim", correct: "a" },
+                { q: "Mirzo Ulug'bek kim bo'lgan?", a: "Buyuk astronom va olim", b: "Shoir va shifokor", c: "Rassom", correct: "a" },
+                { q: "Zahiriddin Muhammad Bobur qayerda tug'ilgan?", a: "Andijonda", b: "Farg'onada", c: "Samarqandda", correct: "a" },
+                { q: "O'zbekiston Respublikasining Konstitutsiyasi qachon qabul qilingan?", a: "1992-yil 8-dekabr", b: "1991-yil 1-sentabr", c: "1993-yil 10-dekabr", correct: "a" },
+                { q: "Odamlar dastlab qaysi metallni kashf etishgan?", a: "Mis", b: "Temir", c: "Bronza", correct: "a" },
+                { q: "Al-Xorazmiy qaysi fanga asos solgan?", a: "Algebra", b: "Kimyo", c: "Geografiya", correct: "a" },
+                { q: "Ibn Sino kim bo'lgan?", a: "Buyuk tabib (shifokor)", b: "Astronom", c: "Sarkarda", correct: "a" },
+                { q: "Jaloliddin Manguberdi kimga qarshi kurashgan?", a: "Mo'g'ullarga (Chingizxonga)", b: "Arablarga", c: "Yunonlarga", correct: "a" },
+                { q: "Eramizdan avvalgi davr yillari qanday hisoblanadi?", a: "Kamayib borish tartibida", b: "O'sib borish tartibida", c: "Hisoblanmaydi", correct: "a" },
+                { q: "O'zbekiston bayrog'ida nechta yulduz bor?", a: "12 ta", b: "10 ta", c: "5 ta", correct: "a" },
+                { q: "Alisher Navoiy qaysi asrda yashagan?", a: "XV asrda", b: "XII asrda", c: "XVIII asrda", correct: "a" },
+                { q: "Qadimgi odamlarning to'dasi nima deb atalgan?", a: "Odamlar galasi", b: "Urug'", c: "Qabila", correct: "a" },
+                { q: "Numizmatika nimani o'rganadi?", a: "Qadimgi tangalarni", b: "Yozuvlarni", c: "Xaritalarni", correct: "a" },
+                { q: "To'maris kim bo'lgan?", a: "Saklar malikasi, jasur ayol", b: "Misr malikasi", c: "Shoira", correct: "a" }
+            ]
+        },
+        tabiat: {
+            title: "Tabiiy fan (Tabiatshunoslik) testi",
+            questions: [
+                { q: "Yerning yagona tabiiy yo'ldoshi qaysi?", a: "Oydin (Oy)", b: "Quyosh", c: "Mars", correct: "a" },
+                { q: "Tirik tabiatga nimalar kiradi?", a: "O'simliklar, hayvonlar, odamlar", b: "Tosh, tuproq, suv", c: "Quyosh va havo", correct: "a" },
+                { q: "O'simliklar havoga qaysi gazni chiqaradi?", a: "Kislorod", b: "Karbonat angidrid", c: "Azot", correct: "a" },
+                { q: "Suv necha gradusda muzlaydi?", a: "0 °C", b: "100 °C", c: "10 °C", correct: "a" },
+                { q: "Eng katta sayyora qaysi?", a: "Yupiter", b: "Yer", c: "Saturn", correct: "a" },
+                { q: "Quyosh tizimida nechta sayyora bor?", a: "8 ta", b: "9 ta", c: "7 ta", correct: "a" },
+                { q: "Suv havoda qanday holatda bo'lishi mumkin?", a: "Bug' holatida", b: "Faqat suyuq", c: "Faqat muz", correct: "a" },
+                { q: "O'simlikning yer ostidagi qismi nima?", a: "Ildiz", b: "Poya", c: "Barg", correct: "a" },
+                { q: "Kompas nima uchun kerak?", a: "Ufq tomonlarini aniqlash uchun", b: "Haroratni o'lchash uchun", c: "Tezlikni o'lchash uchun", correct: "a" },
+                { q: "Inson tanasining normal harorati necha gradus?", a: "36.6 °C", b: "37.5 °C", c: "35 °C", correct: "a" },
+                { q: "Yerdagi eng baland tog' qaysi?", a: "Everest (Jomolungma)", b: "Ural", c: "Tyan-Shan", correct: "a" },
+                { q: "Ufqning nechta asosiy tomoni bor?", a: "4 ta", b: "2 ta", c: "3 ta", correct: "a" },
+                { q: "Qaysi qush ucha olmaydi?", a: "Pingvin", b: "Burgut", c: "Qaldirg'och", correct: "a" },
+                { q: "O'simlik dunyosi fanda nima deyiladi?", a: "Flora", b: "Fauna", c: "Ekologiya", correct: "a" },
+                { q: "Hayvonot dunyosi nima deb ataladi?", a: "Fauna", b: "Flora", c: "Biologiya", correct: "a" },
+                { q: "Tabiatni muhofaza qilish uchun qizil rangli qanday kitob yaratilgan?", a: "Qizil kitob", b: "Yashil kitob", c: "Tabiat kitobi", correct: "a" },
+                { q: "Suv necha gradusda qaynaydi?", a: "100 °C", b: "50 °C", c: "0 °C", correct: "a" },
+                { q: "Eski barglar qachon to'kiladi?", a: "Kuzda", b: "Bahorda", c: "Yozda", correct: "a" },
+                { q: "Eng katta ummon (okean) qaysi?", a: "Tinch ummoni", b: "Atlantika ummoni", c: "Hind ummoni", correct: "a" },
+                { q: "Yer Quyosh atrofini to'liq aylanib chiqishi uchun qancha vaqt ketadi?", a: "1 yil (365 kun)", b: "1 oy", c: "1 sutka", correct: "a" },
+                { q: "Yer o'z o'qi atrofida qancha vaqtda aylanadi?", a: "24 soatda", b: "1 yilda", c: "1 haftada", correct: "a" },
+                { q: "Yashil barglarda yorug'lik ta'sirida ozuqa hosil bo'lish jarayoni nima?", a: "Fotosintez", b: "Nafas olish", c: "Ildiz otish", correct: "a" },
+                { q: "Suvning kimyoviy formulasi qanday?", a: "H2O", b: "CO2", c: "O2", correct: "a" },
+                { q: "Tabiatda suvning tinimsiz harakati nima deyiladi?", a: "Suvning tabiatda aylanishi", b: "Yomg'ir", c: "Daryo oqishi", correct: "a" },
+                { q: "Qaysi hayvon sahro kemasi deb ataladi?", a: "Tuya", b: "Ot", c: "Eshak", correct: "a" }
+            ]
+        },
+        adabiyot: {
+            title: "Adabiyot fani testi",
+            questions: [
+                { q: "O'zbek xalq qahramonlik dostoni qaysi?", a: "Alpomish", b: "Farhod va Shiring", c: "O'tkan kunlar", correct: "a" },
+                { q: "Alpomishning oti nima edi?", a: "Boychibor", b: "G'irot", c: "Tarlon", correct: "a" },
+                { q: "Ertaklar qanday turlarga bo'linadi?", a: "Hayvonlar haqida, sehrli va hayotiy", b: "Faqat qisqa va uzun", c: "Yozma va og'zaki", correct: "a" },
+                { q: "Maqol nima?", a: "Xalqning dono va qisqa gaplari", b: "Uzun hikoya", c: "Sheriy asar", correct: "a" },
+                { q: "O'zbekistan Respublikasi Davlat madhiyasining matnini kim yozgan?", a: "Abdulla Oripov", b: "Erkin Vohidov", c: "Muhammad Yusuf", correct: "a" },
+                { q: "Davlat madhiyasining musiqasini kim bastalagan?", a: "Mutal Burhonov", b: "To'lqin Qodirov", c: "Sherali Jo'rayev", correct: "a" },
+                { q: "Alisher Navoiyning ustozi kim edi?", a: "Abdurahmon Jomiy", b: "Lutfiy", c: "Fuzuliy", correct: "a" },
+                { q: "Navoiyning 5 ta dostondan iborat yirik asari nima deb ataladi?", a: "Xamsa", b: "Devon", c: "G'azallar", correct: "a" },
+                { q: "Xalq og'zaki ijodining eng qisqa janri qaysi?", a: "Topishmoq va maqol", b: "Doston", c: "Qissa", correct: "a" },
+                { q: "Sariq devni minib asari muallifi kim?", a: "Xudoyberdi To'xtaboyev", b: "G'afur G'ulom", c: "Anvar Obidjon", correct: "a" },
+                { q: "Shum bola qissasining muallifi kim?", a: "G'afur G'ulom", c: "Abdulla Qodiriy", b: "Oybek", correct: "a" },
+                { q: "Alpomish dostonida Barchinoyning otasi kim?", a: "Boysari", b: "Boybo'ri", c: "Yodgor", correct: "a" },
+                { q: "Sher qatorlari qanday ataladi?", a: "Misra", b: "Gap", c: "Matn", correct: "a" },
+                { q: "Ertaklar qanday so'zlar bilan boshlanadi?", a: "Bor ekan, yo'q ekan...", b: "Kunlardan bir kun...", c: "Qadim zamonda...", correct: "a" },
+                { q: "Sariq devni minib asaridagi bosh qahramon kim?", a: "Hoshimjon", b: "Eshmat", c: "Olimjon", correct: "a" },
+                { q: "G'afur G'ulomning mashhur she'rini toping.", a: "Sog'inish", b: "O'zbegim", c: "Yana bahor keldi", correct: "a" },
+                { q: "Lof nima?", a: "Mubolag'ali, hazil gaplar", b: "Maqol", c: "Jumboq", correct: "a" },
+                { q: "O'zbek adabiyotida birinchi roman muallifi kim?", a: "Abdulla Qodiriy", b: "Cho'lpon", c: "Fitrat", correct: "a" },
+                { q: "Birinchi o'zbek romani qaysi?", a: "O'tkan kunlar", b: "Mehrobdan chayon", c: "Kecha va kunduz", correct: "a" },
+                { q: "Asar qahramonlarining o'zaro so'zlashuvu nima deyiladi?", a: "Dialog", b: "Monolog", c: "Matn", correct: "a" },
+                { q: "Faqat bir kishining nutqi nima deyiladi?", a: "Monolog", b: "Dialog", c: "Hikoya", correct: "a" },
+                { q: "Mubolag'a nima degani?", a: "Bo'rttirib tasvirlash", b: "Kamsitish", c: "O'xshatish", correct: "a" },
+                { q: "Askhiya nima?", a: "Payrov, payrov gaplar aytish san'ati", b: "Doston", c: "Qo'shiq", correct: "a" },
+                { q: "Alisher Navoiyning bolalikdagi do'sti va keyinchalik sulton bo'lgan shaxs kim?", a: "Husayn Boyqaro", b: "Babur", c: "Umarshayx", correct: "a" },
+                { q: "Hikmatli so'zlar muallifi ma'lum bo'ladimi?", a: "Ha, muallifi aniq bo'ladi", b: "Yo'q, xalq ijodi bo'ladi", c: "Hech kim bilmaydi", correct: "a" }
+            ]
+        }
+    };
+
+    let currentSubject = "";
+
+    // Fanni yuklash funksiyasi
+    function loadQuiz(subjectKey) {
+        currentSubject = subjectKey;
+        const selected = quizData[subjectKey];
+        
+        document.getElementById('subjectTitle').innerText = selected.title;
+        
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = "";
+        
+        selected.questions.forEach((item, index) => {
+            const qNum = index + 1;
+            const html = `
+                <div class="quiz-item">
+                    <div class="question">${qNum}. ${item.q}</div>
+                    <ul class="options">
+                        <li><label><input type="radio" name="q${qNum}" value="a"> A) ${item.a}</label></li>
+                        <li><label><input type="radio" name="q${qNum}" value="b"> B) ${item.b}</label></li>
+                        <li><label><input type="radio" name="q${qNum}" value="c"> C) ${item.c}</label></li>
+                    </ul>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+
+        document.getElementById('quizArea').style.display = 'block';
+        document.getElementById('resultBox').style.display = 'none';
+        
+        document.getElementById('quizForm').reset();
+        document.getElementById('quizArea').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // To'g'ri javoblarni tekshirish funksiyasi
+    function checkAnswers() {
+        if (!currentSubject) return;
+        
+        const questions = quizData[currentSubject].questions;
+        let score = 0;
+        let allAnswered = true;
+
+        for (let i = 1; i <= questions.length; i++) {
+            const radio = document.querySelector(`input[name="q${i}"]:checked`);
+            if (radio) {
+                if (radio.value === questions[i-1].correct) {
+                    score++;
+                }
+            } else {
+                allAnswered = false;
+            }
+        }
+
+        if (!allAnswered) {
+            alert("Iltimos, barcha 25 ta savolga javob belgilang!");
+            return;
+        }
+
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'block';
+        
+        const percent = Math.round((score / questions.length) * 100);
+        resultBox.innerHTML = `Imtihon yakunlandi!<br>Siz 25 ta savoldan <strong>${score}</strong> tasiga to'g'ri javob berdingiz.<br>Ko'rsatkich: ${percent}%`;
+        
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Yorug' va Qorong'i rejimni almashtirish funksiyasi
+    function toggleTheme() {
+        const body = document.documentElement;
+        const currentTheme = body.getAttribute('data-theme');
+        const btn = document.getElementById('themeToggle');
+
+        if (currentTheme === 'dark') {
+            body.removeAttribute('data-theme');
+            btn.innerText = "🌙 Tungi rejim";
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            btn.innerText = "☀️ Kunduzgi rejim";
+        }
+    }
+</script>
+
+</body>
+</html>
